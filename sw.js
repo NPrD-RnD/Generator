@@ -1,5 +1,5 @@
 // Only public login shell is cached here. Verified ciphertext pair is stored atomically in IndexedDB by the loader.
-const CACHE='nprd-login-shell-v247-265',SHELL=new URL('./index.html',self.location.href).href;
+const CACHE='nprd-login-shell-v247-271',SHELL=new URL('./index.html',self.location.href).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{let c=await caches.open(CACHE);await c.add(new Request(SHELL,{cache:'reload'}));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(let k of await caches.keys())if(k.startsWith('nprd-login-shell-v247-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{if(e.request.mode!=='navigate'||new URL(e.request.url).origin!==self.location.origin)return;let u=new URL(e.request.url),base=new URL('./',self.location.href);if(u.pathname!==base.pathname&&u.pathname!==new URL(SHELL).pathname)return;e.respondWith((async()=>{try{let r=await fetch(e.request);if(r.ok){let c=await caches.open(CACHE);await c.put(SHELL,r.clone())}return r}catch{return (await caches.match(SHELL))||Response.error()}})())});
